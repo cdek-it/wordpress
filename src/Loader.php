@@ -207,11 +207,6 @@ namespace Cdek {
 
             self::declareCompatibility();
 
-            add_action(
-                'plugins_loaded',
-                static fn() => load_plugin_textdomain('cdekdelivery', false, dirname(self::$pluginMainFile) . '/lang'),
-            );
-
             add_filter('plugin_action_links_' . self::$pluginMainFile, [Admin::class, 'addPluginLinks']);
 
             add_filter('clearfy_rest_api_white_list', static function (array $wl): array {
