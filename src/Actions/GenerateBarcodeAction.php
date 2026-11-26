@@ -30,11 +30,10 @@ namespace Cdek\Actions {
         {
             $api = new CdekApi;
 
-            ini_set(
-                'max_execution_time',
-                (string)(30 +
+            wc_set_time_limit(
+                30 +
                 Config::GRAPHICS_FIRST_SLEEP +
-                Config::GRAPHICS_TIMEOUT_SEC * Config::MAX_REQUEST_RETRIES_FOR_GRAPHICS),
+                Config::GRAPHICS_TIMEOUT_SEC * Config::MAX_REQUEST_RETRIES_FOR_GRAPHICS,
             );
 
             try {
