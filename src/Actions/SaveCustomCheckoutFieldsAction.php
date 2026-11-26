@@ -30,7 +30,7 @@ namespace Cdek\Actions {
                     continue;
                 }
 
-                $order->update_meta_data("_$key", sanitize_text_field($_POST[$key]));
+                $order->update_meta_data("_$key", sanitize_text_field(wp_unslash($_POST[$key])));
             }
         }
     }
