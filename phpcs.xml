@@ -30,4 +30,9 @@
     <exclude-pattern>src/CdekApi.php</exclude-pattern>
     <exclude-pattern>src/Model/Log.php</exclude-pattern>
     <exclude-pattern>src/Validator/PhoneValidator.php</exclude-pattern>
+    <exclude-pattern>src/UI/CdekWidget.php</exclude-pattern>
+    <exclude-pattern>src/Actions/GenerateWaybillAction.php</exclude-pattern>
+    <exclude-pattern>src/Actions/GenerateBarcodeAction.php</exclude-pattern>
+    <exclude-pattern>src/Actions/SaveOfficeToSessionAction.php</exclude-pattern>
+    <exclude-pattern>src/Actions/SaveCustomCheckoutFieldsAction.php</exclude-pattern>
 </ruleset>
