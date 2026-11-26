@@ -23,8 +23,23 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
 }
 
 if (!class_exists(\Cdek\Loader::class)) {
-    trigger_error('CDEKDelivery not fully installed! Please install with Composer or download full release archive.',
-                  E_USER_ERROR);
+    add_action(
+        'admin_notices',
+        static function () {
+            if (!current_user_can('activate_plugins')) {
+                return;
+            }
+
+            echo '<div class="notice notice-error"><p>' .
+                 esc_html__(
+                     'CDEKDelivery not fully installed! Please install with Composer or download full release archive.',
+                     'cdekdelivery',
+                 ) .
+                 '</p></div>';
+        },
+    );
+
+    return;
 }
 
 \Cdek\Loader::new()(__FILE__);
