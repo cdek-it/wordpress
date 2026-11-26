@@ -4,7 +4,7 @@
  * Plugin URI: https://www.cdek.ru/ru/integration/modules/33
  * Description: CDEK delivery integration for WooCommerce
  * Version: dev
- * Requires at least: 6.0
+ * Requires at least: 6.6
  * Text Domain: cdekdelivery
  * Domain Path: /lang
  * Requires PHP: 7.4
@@ -12,7 +12,7 @@
  * Author: CDEKIT
  * Author URI: https://cdek.ru
  * WC requires at least: 6.9
- * WC tested up to: 9.7
+ * WC tested up to: 11.3
  * License: GPLv3
  */
 
