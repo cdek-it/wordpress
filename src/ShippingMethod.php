@@ -61,6 +61,8 @@ namespace Cdek {
      * @property bool $services_part_deliv
      * @property bool $insurance
      * @property string $delivery_price_rules
+     * @property string $delivery_price_rounding
+     * @property string $delivery_price_rounding_step
      * @property string $percentcod
      * @property string $barcode_format
      */
