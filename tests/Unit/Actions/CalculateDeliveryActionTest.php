@@ -661,4 +661,79 @@ final class CalculateDeliveryActionTest extends TestCase
             ],
         ];
     }
+
+    /**
+     * @dataProvider roundingSettingsProvider
+     * @param  float|int  $expectedCost
+     */
+    public function testInvokeAppliesRoundingSettingsToFinalCost(
+        string $mode,
+        string $step,
+        array $rule,
+        ?float $calculateGetResult,
+        float $deliverySum,
+        $expectedCost
+    ): void {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list                  = ['139'];
+        $shippingMethod->delivery_price_rounding      = $mode;
+        $shippingMethod->delivery_price_rounding_step = $step;
+        $shippingMethod->delivery_price_rules         = json_encode([
+            'office' => [['type' => 'percentage', 'to' => null, 'value' => 100]],
+            'door'   => [$rule],
+        ]);
+
+        $tariff                 = $this->tariffCode(139);
+        $tariff['delivery_sum'] = $deliverySum;
+
+        $cdekApi->shouldReceive('calculateList')->andReturnUsing(static function (array $param) use ($tariff) {
+            return $param['type'] === Tariff::SHOP_TYPE ? ['tariff_codes' => [$tariff]] : [];
+        });
+        $cdekApi->shouldReceive('calculateGet')->andReturn($calculateGetResult);
+
+        $rates = $action($this->basePackage(), $shippingMethod);
+
+        self::assertSame($expectedCost, $rates[139]['cost']);
+    }
+
+    public static function roundingSettingsProvider(): array
+    {
+        $noMarkup = ['type' => 'percentage', 'to' => null, 'value' => 100];
+
+        return [
+            'none keeps kopecks from live calculation' => [
+                'none', '1', $noMarkup, 1234.56, 300.0, 1234.56,
+            ],
+            'up step 1 (default) rounds kopecks up' => [
+                'up', '1', $noMarkup, 1234.56, 300.0, 1235.0,
+            ],
+            'down step 1 drops kopecks' => [
+                'down', '1', $noMarkup, 1234.56, 300.0, 1234.0,
+            ],
+            'up step 50' => [
+                'up', '50', $noMarkup, 1234.56, 300.0, 1250.0,
+            ],
+            'down step 100' => [
+                'down', '100', $noMarkup, 1234.56, 300.0, 1200.0,
+            ],
+            'rounding is applied after amount markup' => [
+                'up', '10', ['type' => 'amount', 'to' => null, 'value' => 15], 1234.56, 300.0, 1250.0,
+            ],
+            'percentage markup 110% on 700 gives 770, not 771' => [
+                'up', '1', ['type' => 'percentage', 'to' => null, 'value' => 110], 700.0, 300.0, 770.0,
+            ],
+            'fallback to tariff list keeps kopecks' => [
+                'none', '1', $noMarkup, null, 456.78, 456.78,
+            ],
+            'fallback to tariff list rounds up by default' => [
+                'up', '1', $noMarkup, null, 456.78, 457.0,
+            ],
+            'free rule is not affected by rounding' => [
+                'up', '100', ['type' => 'free', 'to' => null, 'value' => 0], 1234.56, 300.0, 0,
+            ],
+            'fixed rule is not affected by rounding' => [
+                'up', '100', ['type' => 'fixed', 'to' => null, 'value' => 249.9], 1234.56, 300.0, 249.9,
+            ],
+        ];
+    }
 }
