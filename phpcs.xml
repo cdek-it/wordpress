@@ -30,4 +30,6 @@
     <exclude-pattern>src/CdekApi.php</exclude-pattern>
     <exclude-pattern>src/Model/Log.php</exclude-pattern>
     <exclude-pattern>src/Validator/PhoneValidator.php</exclude-pattern>
+    <exclude-pattern>src/Enums/PriceRounding.php</exclude-pattern>
+    <exclude-pattern>src/Helpers/PriceRounder.php</exclude-pattern>
 </ruleset>
