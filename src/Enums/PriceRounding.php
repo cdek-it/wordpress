@@ -39,5 +39,26 @@ namespace Cdek\Enums {
         {
             return array_combine(self::STEPS, array_map('strval', self::STEPS));
         }
+
+        /**
+         * @param  mixed  $mode
+         */
+        public static function normalizeMode($mode): string
+        {
+            return in_array($mode, [self::MODE_NONE, self::MODE_UP, self::MODE_DOWN], true)
+                ? $mode : self::DEFAULT_MODE;
+        }
+
+        /**
+         * @param  mixed  $step
+         */
+        public static function normalizeStep($step): int
+        {
+            if (!is_numeric($step) || (int)$step != $step) {
+                return self::DEFAULT_STEP;
+            }
+
+            return in_array((int)$step, self::STEPS, true) ? (int)$step : self::DEFAULT_STEP;
+        }
     }
 }

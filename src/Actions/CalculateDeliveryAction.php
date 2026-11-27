@@ -15,6 +15,7 @@ namespace Cdek\Actions {
     use Cdek\Exceptions\External\ApiException;
     use Cdek\Exceptions\External\LegacyAuthException;
     use Cdek\Helpers\Logger;
+    use Cdek\Helpers\PriceRounder;
     use Cdek\Helpers\WeightConverter;
     use Cdek\MetaKeys;
     use Cdek\Model\Service;
@@ -118,7 +119,7 @@ namespace Cdek\Actions {
 
                     $minDay = (int)$tariff['period_min'] + (int)$this->method->extra_day;
                     $maxDay = (int)$tariff['period_max'] + (int)$this->method->extra_day;
-                    $cost   = (int)$tariff['delivery_sum'];
+                    $cost   = (float)$tariff['delivery_sum'];
 
                     if ($maxDay < $minDay) {
                         $maxDay = $minDay;
@@ -229,7 +230,14 @@ namespace Cdek\Actions {
                         $cost /= apply_filters('wcml_raw_price_amount', $cost, 'RUB') / $cost;
                     }
 
-                    $tariff['cost'] = max(ceil($cost), 0);
+                    $tariff['cost'] = max(
+                        PriceRounder::round(
+                            (float)$cost,
+                            $this->method->delivery_price_rounding,
+                            $this->method->delivery_price_rounding_step,
+                        ),
+                        0,
+                    );
 
                     Logger::debug("Calculate: tariff", $tariff);
 

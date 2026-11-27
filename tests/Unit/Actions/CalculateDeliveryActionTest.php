@@ -424,7 +424,9 @@ final class CalculateDeliveryActionTest extends TestCase
         $shippingMethod->city_code                          = '44';
         $shippingMethod->insurance                           = false;
         $shippingMethod->delivery_price_rules                = '';
-        $shippingMethod->tariff_list                          = ['139', '138', '748'];
+        $shippingMethod->delivery_price_rounding             = 'up';
+        $shippingMethod->delivery_price_rounding_step        = '1';
+        $shippingMethod->tariff_list                         = ['139', '138', '748'];
         $shippingMethod->extra_day                            = '0';
         $shippingMethod->tariff_name                          = '';
         $shippingMethod->product_package_default_toggle      = false;
