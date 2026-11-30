@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cdek\Tests\Unit\Actions;
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Cdek\Actions\CalculateDeliveryAction;
 use Cdek\CdekApi;
@@ -637,6 +638,78 @@ final class CalculateDeliveryActionTest extends TestCase
         $rates = $action($this->basePackage(), $shippingMethod);
 
         self::assertSame($expectedCost, $rates[139]['cost']);
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     * @dataProvider zeroCostRuleProvider
+     */
+    public function testInvokeSkipsWpmlConversionWhenRuleZeroesCost(
+        array $rule,
+        float $calculateGetResult,
+        $expectedCost
+    ): void
+    {
+        Functions\when('wcml_get_woocommerce_currency_option')->justReturn([]);
+        Filters\expectApplied('wcml_raw_price_amount')->never();
+
+        self::assertSame($expectedCost, $this->computeDoorCost($rule, $calculateGetResult));
+    }
+
+    public static function zeroCostRuleProvider(): array
+    {
+        return [
+            'amount rule cancels the tariff price' => [
+                ['type' => 'amount', 'to' => null, 'value' => -250], 250.0, 0.0,
+            ],
+            'zero percentage rule' => [
+                ['type' => 'percentage', 'to' => null, 'value' => 0], 250.0, 0.0,
+            ],
+            // max(ceil(-50.0), 0) возвращает int 0 - так было и до фикса
+            'amount rule makes price negative' => [
+                ['type' => 'amount', 'to' => null, 'value' => -300], 250.0, 0,
+            ],
+        ];
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testInvokeConvertsPositiveCostThroughWpml(): void
+    {
+        Functions\when('wcml_get_woocommerce_currency_option')->justReturn([]);
+        Filters\expectApplied('wcml_raw_price_amount')
+            ->once()
+            ->with(200.0, 'RUB')
+            ->andReturn(400.0);
+
+        self::assertSame(
+            100.0,
+            $this->computeDoorCost(['type' => 'percentage', 'to' => null, 'value' => 100], 200.0),
+        );
+    }
+
+    private function computeDoorCost(array $rule, float $calculateGetResult)
+    {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list          = ['139'];
+        $shippingMethod->delivery_price_rules = json_encode([
+            'office' => [['type' => 'percentage', 'to' => null, 'value' => 100]],
+            'door'   => [$rule],
+        ]);
+
+        $cdekApi->shouldReceive('calculateList')->andReturnUsing(function (array $param) {
+            if ($param['type'] !== Tariff::SHOP_TYPE) {
+                return [];
+            }
+
+            return ['tariff_codes' => [$this->tariffCode(139, 1, 1, 300)]];
+        });
+        $cdekApi->shouldReceive('calculateGet')->andReturn($calculateGetResult);
+
+        return $action($this->basePackage(), $shippingMethod)[139]['cost'];
     }
 
     public static function costComputationProvider(): array

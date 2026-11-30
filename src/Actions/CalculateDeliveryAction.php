@@ -225,8 +225,9 @@ namespace Cdek\Actions {
                         }
                     }
 
-                    if (function_exists('wcml_get_woocommerce_currency_option')) {
-                        $cost /= apply_filters('wcml_raw_price_amount', $cost, 'RUB') / $cost; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
+                    // Нулевую/отрицательную стоимость не конвертируем
+                    if ($cost > 0 && function_exists('wcml_get_woocommerce_currency_option')) {
+                        $cost /=apply_filters('wcml_raw_price_amount', $cost, 'RUB') / $cost; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
                     }
 
                     $tariff['cost'] = max(ceil($cost), 0);
