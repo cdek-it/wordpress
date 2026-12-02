@@ -54,6 +54,24 @@ final class PriceRounderTest extends TestCase
             'down 700 x 110% is 770'              => [700 * (110 / 100), 'down', '1', 770.0],
             'up step 10 after markup noise'       => [700 * (110 / 100), 'up', '10', 770.0],
 
+            // режим применяется к точной сумме, а не к округлённой до копеек
+            'down 222.22 x 90% step 100 is 100'   => [222.22 * (90 / 100), 'down', '100', 100.0],
+            'up 100.01 x 10% is 11'               => [100.01 * (10 / 100), 'up', '1', 11.0],
+            'down just below multiple, step 1'    => [199.998, 'down', '1', 199.0],
+            'down just above multiple, step 1'    => [200.002, 'down', '1', 200.0],
+            'up just below multiple, step 1'      => [199.998, 'up', '1', 200.0],
+            'up just above multiple, step 1'      => [200.002, 'up', '1', 201.0],
+            'down just below multiple, step 100'  => [199.998, 'down', '100', 100.0],
+            'down just above multiple, step 100'  => [200.002, 'down', '100', 200.0],
+            'up just below multiple, step 100'    => [199.998, 'up', '100', 200.0],
+            'up just above multiple, step 100'    => [200.002, 'up', '100', 300.0],
+            'down smallest real difference'       => [199.999999, 'down', '100', 100.0],
+            'up smallest real difference'         => [200.000001, 'up', '100', 300.0],
+
+            // погрешность float у кратной суммы снимается в обе стороны
+            'down noise below multiple'           => [199.99999999999997, 'down', '100', 200.0],
+            'up noise above multiple'             => [200.00000000000003, 'up', '100', 200.0],
+
             // невалидные настройки откатываются к дефолту up/1
             'unknown mode falls back to up'       => [1234.56, 'math', '1', 1235.0],
             'null mode and step fall back to up/1' => [1234.56, null, null, 1235.0],

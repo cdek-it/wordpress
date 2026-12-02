@@ -14,6 +14,7 @@ namespace Cdek\Helpers {
     class PriceRounder
     {
         private const PRECISION = 2;
+        private const NOISE_PRECISION = 6;
 
         /**
          * @param  mixed  $mode  значение настройки delivery_price_rounding
@@ -21,15 +22,14 @@ namespace Cdek\Helpers {
          */
         final public static function round(float $cost, $mode, $step): float
         {
-            $cost = round($cost, self::PRECISION);
             $mode = PriceRounding::normalizeMode($mode);
 
             if ($mode === PriceRounding::MODE_NONE) {
-                return $cost;
+                return round($cost, self::PRECISION);
             }
 
             $step  = PriceRounding::normalizeStep($step);
-            $units = round($cost / $step, self::PRECISION + 2);
+            $units = round($cost, self::NOISE_PRECISION) / $step;
 
             return ($mode === PriceRounding::MODE_DOWN ? floor($units) : ceil($units)) * $step;
         }

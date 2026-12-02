@@ -764,6 +764,12 @@ final class CalculateDeliveryActionTest extends TestCase
             'percentage markup 110% on 700 gives 770, not 771' => [
                 'up', '1', ['type' => 'percentage', 'to' => null, 'value' => 110], 700.0, 300.0, 770.0,
             ],
+            'down step 100 uses exact 199.998 after 90% markup' => [
+                'down', '100', ['type' => 'percentage', 'to' => null, 'value' => 90], 222.22, 300.0, 100.0,
+            ],
+            'up step 1 uses exact 10.001 after 10% markup' => [
+                'up', '1', ['type' => 'percentage', 'to' => null, 'value' => 10], 100.01, 300.0, 11.0,
+            ],
             'fallback to tariff list keeps kopecks' => [
                 'none', '1', $noMarkup, null, 456.78, 456.78,
             ],
