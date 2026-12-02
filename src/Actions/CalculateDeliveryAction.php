@@ -117,6 +117,11 @@ namespace Cdek\Actions {
                         continue;
                     }
 
+                    if (!is_numeric($tariff['delivery_sum'] ?? null)) {
+                        Logger::debug('Calculate: tariff without delivery_sum skipped', $tariff);
+                        continue;
+                    }
+
                     $minDay = (int)$tariff['period_min'] + (int)$this->method->extra_day;
                     $maxDay = (int)$tariff['period_max'] + (int)$this->method->extra_day;
                     $cost   = (float)$tariff['delivery_sum'];

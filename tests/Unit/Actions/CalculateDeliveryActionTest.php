@@ -551,6 +551,48 @@ final class CalculateDeliveryActionTest extends TestCase
         self::assertCount(1, $rates);
     }
 
+    /**
+     * @dataProvider missingDeliverySumProvider
+     */
+    public function testInvokeSkipsTariffWithoutDeliverySum(array $override): void
+    {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list = ['139', '138'];
+
+        $broken = array_merge($this->tariffCode(139), $override);
+        if ($override === []) {
+            unset($broken['delivery_sum']);
+        }
+
+        $cdekApi->shouldReceive('calculateList')->andReturn(['tariff_codes' => [$broken, $this->tariffCode(138)]]);
+        $cdekApi->shouldReceive('calculateGet')->andReturn(null);
+
+        $rates = $action($this->basePackage(), $shippingMethod);
+
+        self::assertSame([138], array_keys($rates));
+    }
+
+    public static function missingDeliverySumProvider(): array
+    {
+        return [
+            'key is absent'   => [[]],
+            'value is null'   => [['delivery_sum' => null]],
+            'value is empty'  => [['delivery_sum' => '']],
+        ];
+    }
+
+    public function testInvokeKeepsTariffWithZeroDeliverySum(): void
+    {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list = ['139'];
+
+        $cdekApi->shouldReceive('calculateList')
+            ->andReturn(['tariff_codes' => [$this->tariffCode(139, 1, 1, 0)]]);
+        $cdekApi->shouldReceive('calculateGet')->andReturn(null);
+
+        self::assertArrayHasKey(139, $action($this->basePackage(), $shippingMethod));
+    }
+
     public function testInvokeFiltersOutTariffsNotInMethodTariffList(): void
     {
         [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
