@@ -44,8 +44,15 @@ final class PriceRounderTest extends TestCase
             'down step 50'                        => [1234.56, 'down', '50', 1200.0],
             'down step 100'                       => [1234.56, 'down', '100', 1200.0],
             'down exact multiple stays'           => [1200.0, 'down', '100', 1200.0],
-            // особенность: крупный шаг вниз может обнулить доставку
-            'down below step gives zero'          => [30.0, 'down', '100', 0.0],
+            // сумма меньше шага не округляется: платная доставка не должна становиться бесплатной
+            'down below step keeps cost'          => [30.0, 'down', '100', 30.0],
+            'down below step keeps kopecks'       => [30.56, 'down', '100', 30.56],
+            'down just below step keeps cost'     => [99.99, 'down', '100', 99.99],
+            'down equal to step stays'            => [100.0, 'down', '100', 100.0],
+            'down just above step'                => [100.01, 'down', '100', 100.0],
+            'down below 1 with step 1 keeps cost' => [0.56, 'down', '1', 0.56],
+            'down noise below step is the step'   => [99.99999999999999, 'down', '100', 100.0],
+            'down zero stays zero'                => [0.0, 'down', '100', 0.0],
 
             // регрессия: float-погрешность после процентной наценки давала +1
             'up 700 x 110% is 770, not 771'       => [700 * (110 / 100), 'up', '1', 770.0],

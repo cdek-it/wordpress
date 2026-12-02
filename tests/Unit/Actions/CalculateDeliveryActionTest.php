@@ -764,6 +764,9 @@ final class CalculateDeliveryActionTest extends TestCase
             'percentage markup 110% on 700 gives 770, not 771' => [
                 'up', '1', ['type' => 'percentage', 'to' => null, 'value' => 110], 700.0, 300.0, 770.0,
             ],
+            'down step 100 does not make paid delivery free' => [
+                'down', '100', $noMarkup, 30.0, 300.0, 30.0,
+            ],
             'down step 100 uses exact 199.998 after 90% markup' => [
                 'down', '100', ['type' => 'percentage', 'to' => null, 'value' => 90], 222.22, 300.0, 100.0,
             ],

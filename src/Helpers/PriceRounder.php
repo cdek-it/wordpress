@@ -31,7 +31,16 @@ namespace Cdek\Helpers {
             $step  = PriceRounding::normalizeStep($step);
             $units = round($cost, self::NOISE_PRECISION) / $step;
 
-            return ($mode === PriceRounding::MODE_DOWN ? floor($units) : ceil($units)) * $step;
+            if ($mode === PriceRounding::MODE_UP) {
+                return ceil($units) * $step;
+            }
+
+            // Сумма меньше шага: округление вниз сделало бы платную доставку бесплатной
+            if ($units > 0 && $units < 1) {
+                return round($cost, self::PRECISION);
+            }
+
+            return floor($units) * $step;
         }
     }
 }
