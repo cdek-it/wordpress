@@ -2,23 +2,76 @@
 # This file is distributed under the same license as the Plugins - CDEKDelivery - Development (trunk) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-07-02 09:26:50+0000\n"
+"PO-Revision-Date: 2026-12-07 12:38:20+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
-"X-Generator: GlotPress/4.0.3\n"
+"X-Generator: GlotPress/4.1.0\n"
 "Language: ru\n"
-"Project-Id-Version: Plugins - CDEKDelivery - Development (trunk)\n"
+"Project-Id-Version: CDEKDelivery 5.1.4"
+
+#: src/Traits/SettingsFields.php:454
+msgid "The delivery cost is rounded to a multiple of this value. Ignored when rounding is disabled."
+msgstr ""
+
+#: src/Traits/SettingsFields.php:449
+msgid "Rounding step"
+msgstr ""
+
+#: src/Traits/SettingsFields.php:443
+msgid "Applied to the calculated delivery cost after markups. Free and fixed cost rules are not rounded. The number of decimals shown to the customer depends on the WooCommerce currency settings."
+msgstr ""
+
+#: src/Traits/SettingsFields.php:438
+msgid "Round delivery cost"
+msgstr ""
+
+#: src/Enums/PriceRounding.php:31
+msgid "Round down"
+msgstr ""
+
+#: src/Enums/PriceRounding.php:30
+msgid "Round up"
+msgstr ""
+
+#: src/Enums/PriceRounding.php:29
+msgid "Do not round"
+msgstr ""
+
+#: cdek.php:34
+msgid "CDEKDelivery not fully installed! Please install with Composer or download full release archive."
+msgstr ""
+
+#. translators: %s: name of the required field, e.g. "Passport number"
+#: src/Validator/CheckoutValidator.php:108
+msgid "\"%s\" is required for international orders."
+msgstr ""
+
+#: src/Traits/SettingsFields.php:386
+msgid "Height calculation mode. 1 (default) uses the legacy per-item ranking algorithm. Values above 1 up to 1.15 switch to the volume-based algorithm and apply the value as a multiplier compensating for free space inside the box (e.g. 1.1 = +10%). Must be between 1 and 1.15."
+msgstr ""
+
+#: src/Traits/SettingsFields.php:385
+msgid "Package volume safety ratio"
+msgstr ""
+
+#: src/ShippingMethod.php:235
+msgid "Package volume safety ratio must be between 1 and 1.15."
+msgstr ""
+
+#: src/Blocks/CheckoutMapBlock.php:121
+msgid "Delivery mode of the currently selected CDEK tariff"
+msgstr ""
 
 #. translators: 1: Tariff name 2: Minimum delivery days 3: Maximum delivery
 #. days
-#: src/Actions/CalculateDeliveryAction.php:136
+#: src/Actions/CalculateDeliveryAction.php:142
 msgid "%1$s, (%2$s-%3$s days)"
 msgstr ""
 
 #. translators: 1: Tariff name 2: Delivery period in days
-#: src/Actions/CalculateDeliveryAction.php:131
+#: src/Actions/CalculateDeliveryAction.php:137
 msgid "%1$s, (%2$s day)"
 msgstr ""
 
@@ -48,7 +101,7 @@ msgid "Invalid request data."
 msgstr ""
 
 #. translators: 1: attempt number
-#: src/Actions/OrderCreateAction.php:93
+#: src/Actions/OrderCreateAction.php:94
 msgid "Order created automatically after %1$s attempts"
 msgstr ""
 
@@ -144,28 +197,28 @@ msgstr ""
 msgid "Sync to CDEK"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:305
+#: src/Traits/SettingsFields.php:309
 msgid "City Code"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:301
+#: src/Traits/SettingsFields.php:305
 msgid "Legacy Address Info"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:297
+#: src/Traits/SettingsFields.php:301
 msgid "Legacy Office Info"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:293
+#: src/Traits/SettingsFields.php:297
 msgid "City Name"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:289
+#: src/Traits/SettingsFields.php:293
 msgid "Address"
 msgstr ""
 
 #. translators: %s: Error code returned by CDEK API
-#: src/ShippingMethod.php:204
+#: src/ShippingMethod.php:210
 msgid "Error receiving token from CDEK API. Contact plugin support. Error code: %s"
 msgstr ""
 
@@ -267,31 +320,31 @@ msgstr ""
 msgid "Created order automation task"
 msgstr ""
 
-#: src/Validator/CheckoutValidator.php:69
+#: src/Validator/CheckoutValidator.php:70
 msgid "Phone number is required."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:220
+#: src/Traits/SettingsFields.php:224
 msgid "Plugin will wait for selected gateways to finish payments before auto-creation of waybill in CDEK. If order is working with non selected payment gateway, CDEK waybill will be created right after order placement"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:217
+#: src/Traits/SettingsFields.php:221
 msgid "Wait for gateways"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:204
+#: src/Traits/SettingsFields.php:208
 msgid "Automation"
 msgstr ""
 
 #. translators: 1: tracking number
-#: src/Actions/OrderCreateAction.php:103
+#: src/Actions/OrderCreateAction.php:104
 msgid "Tracking number: %1$s"
 msgstr ""
 
-#: src/Actions/GenerateBarcodeAction.php:45
-#: src/Actions/GenerateBarcodeAction.php:55
-#: src/Actions/GenerateBarcodeAction.php:85
-#: src/Actions/GenerateBarcodeAction.php:94
+#: src/Actions/GenerateBarcodeAction.php:44
+#: src/Actions/GenerateBarcodeAction.php:54
+#: src/Actions/GenerateBarcodeAction.php:84
+#: src/Actions/GenerateBarcodeAction.php:93
 msgid ""
 "Failed to create barcode.\n"
 "Try re-creating the order.\n"
@@ -306,15 +359,15 @@ msgstr ""
 msgid "Full name is required"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:109
+#: src/Traits/SettingsFields.php:113
 msgid "Full name"
 msgstr ""
 
-#: src/Blocks/CheckoutMapBlock.php:113
+#: src/Blocks/CheckoutMapBlock.php:148
 msgid "Code of selected CDEK office for delivery"
 msgstr ""
 
-#: src/Blocks/CheckoutMapBlock.php:86
+#: src/Blocks/CheckoutMapBlock.php:115
 msgid "JSONifiend array of available CDEK offices"
 msgstr ""
 
@@ -361,7 +414,7 @@ msgstr ""
 msgid "Pickups map from CDEK"
 msgstr ""
 
-#: src/ShippingMethod.php:195
+#: src/ShippingMethod.php:201
 msgid "Error receiving token from CDEK API. Make sure the integration keys are correct"
 msgstr ""
 
@@ -555,16 +608,18 @@ msgstr ""
 msgid "Error. The courier request has not been created. (%s)"
 msgstr ""
 
-#: src/Validator/CheckoutValidator.php:46
+#: src/Validator/CheckoutValidator.php:47
 msgid "No shipping address."
 msgstr ""
 
-#: src/Validator/CheckoutValidator.php:42
+#: src/Blocks/CheckoutMapBlock.php:177
+#: src/Exceptions/OfficeNotSelectedException.php:19
+#: src/Validator/CheckoutValidator.php:43
 msgid "Order pickup point not selected."
 msgstr ""
 
 #. translators: 1: Name of a city 2: ZIP code
-#: src/Validator/CheckoutValidator.php:54
+#: src/Validator/CheckoutValidator.php:55
 msgid "Failed to determine locality in %1$s %2$s"
 msgstr ""
 
@@ -660,292 +715,292 @@ msgstr ""
 msgid "Street address"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:453
+#: src/Traits/SettingsFields.php:494
 msgid "Barcode format"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:449
+#: src/Traits/SettingsFields.php:490
 msgid "Print settings"
 msgstr ""
 
 #. translators: 1: Opening markup 2: Closing markup
-#: src/Traits/SettingsFields.php:436
+#: src/Traits/SettingsFields.php:477
 msgid "Calculated from the cost of the order. Changes the total amount on the receipt.%1$s The surcharge will only appear on the receipt.%2$s Therefore, it is recommended to inform the user on the checkout page about extra charges when sending by cash on delivery."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:432
+#: src/Traits/SettingsFields.php:473
 msgid "Extra charge on order as a percentage"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:426
+#: src/Traits/SettingsFields.php:467
 msgid "Cash on delivery settings are applied only when sending an order from the admin panels and for the user on the checkout page are not displayed"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:424
+#: src/Traits/SettingsFields.php:465
 msgid "Cash on delivery settings"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:416
+#: src/Traits/SettingsFields.php:435
 msgid "Calculated based on the amount of goods in the order"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:413
+#: src/Traits/SettingsFields.php:432
 msgid "Add insurance quote to shipping cost"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:412
+#: src/Traits/SettingsFields.php:431
 msgid "Insurance"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:407
+#: src/Traits/SettingsFields.php:426
 msgid "Delivery cost"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:401
+#: src/Traits/SettingsFields.php:420
 msgid "Partial delivery"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:395
+#: src/Traits/SettingsFields.php:414
 msgid "Trying on"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:387
+#: src/Traits/SettingsFields.php:406
 msgid "This service is not available for tariffs to the parcel locker and is only available to clients with an IM type agreement.\\n\\r Also, the prohibition on inspecting the attachment does not work when the services of fitting at home and partial delivery are included."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:386
+#: src/Traits/SettingsFields.php:405
 msgid "Prohibition of inspection of attachment"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:381
+#: src/Traits/SettingsFields.php:400
 msgid "Services"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:372
+#: src/Traits/SettingsFields.php:376
 msgid "Force the use of product dimensions (length, width and height) by default for all products"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:371
+#: src/Traits/SettingsFields.php:375
 msgid "Product dimensions on/off"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:361
+#: src/Traits/SettingsFields.php:365
 msgid "Default product height in cm"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:360
+#: src/Traits/SettingsFields.php:364
 msgid "Item height"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:350
+#: src/Traits/SettingsFields.php:354
 msgid "Default product width in cm"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:349
+#: src/Traits/SettingsFields.php:353
 msgid "Item width"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:339
+#: src/Traits/SettingsFields.php:343
 msgid "Default product length in cm"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:338
+#: src/Traits/SettingsFields.php:342
 msgid "Item length"
 msgstr ""
 
 #. translators: 1: Line break 2: Line break
-#: src/Traits/SettingsFields.php:323
+#: src/Traits/SettingsFields.php:327
 msgid "All goods must have their weight indicated, if there are goods without %1$s a specified weight, then for such goods the value from this field will be substituted. %2$s This will affect the accuracy of the delivery calculation. The default value is 1 weight unit specified in the settings."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:316
+#: src/Traits/SettingsFields.php:320
 msgid "Default weight of one item in"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:311
+#: src/Traits/SettingsFields.php:315
 msgid "Dimensions"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:281
+#: src/Traits/SettingsFields.php:285
 msgid "If this setting is enabled, then after selecting a pick-up point on the checkout page, the card will automatically close."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:278
+#: src/Traits/SettingsFields.php:282
 msgid "Close the map after selecting pick-up"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:267
+#: src/Traits/SettingsFields.php:271
 msgid "Number of days will be added to the estimated delivery time"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:264
+#: src/Traits/SettingsFields.php:268
 msgid "Add days for delivery"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:257
+#: src/Traits/SettingsFields.php:261
 msgid "When the \"Multi-seat\" mode is enabled, the detailed order page will display the ability to create several packages for one order and distribute goods among the created packages"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:254
+#: src/Traits/SettingsFields.php:258
 msgid "Multi-seater"
 msgstr ""
 
 #. translators: %s: Example of tariff code-name mapping
-#: src/Traits/SettingsFields.php:246
+#: src/Traits/SettingsFields.php:250
 msgid "In the list of tariffs in the field \"Tariffs\" the tariff code is indicated in brackets.\\n\\r To change the name of the tariff, an entry in the code-name format is added to the field; for multiple changes,\\n\\r tariffs are separated by a semicolon, for example, an entry that will change the name of tariff 136 and 137 looks like this:%s If the value is not specified, the tariff names will be standard."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:242
+#: src/Traits/SettingsFields.php:246
 msgid "Change tariff name"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:235
+#: src/Traits/SettingsFields.php:239
 msgid "To select multiple tariffs, hold down the \"CTRL\" key and select tariffs with the left mouse button."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:231
+#: src/Traits/SettingsFields.php:235
 msgid "Tariff"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:211
+#: src/Traits/SettingsFields.php:215
 msgid "If you have information about the dimensions and correctly filled in shipping addresses, CDEK waybills will be created automatically"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:209
+#: src/Traits/SettingsFields.php:213
 msgid "Automatically create waybills in CDEK"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:226
+#: src/Traits/SettingsFields.php:230
 msgid "Delivery"
 msgstr ""
 
-#: src/Fieldsets/InternationalOrderFields.php:68
-#: src/Traits/SettingsFields.php:199
+#: src/Fieldsets/InternationalOrderFields.php:96
+#: src/Traits/SettingsFields.php:203
 msgid "Birthday"
 msgstr ""
 
-#: src/Fieldsets/InternationalOrderFields.php:58
-#: src/Traits/SettingsFields.php:191
+#: src/Fieldsets/InternationalOrderFields.php:86
+#: src/Traits/SettingsFields.php:195
 msgid "TIN"
 msgstr ""
 
-#: src/Fieldsets/InternationalOrderFields.php:52
-#: src/Traits/SettingsFields.php:187
+#: src/Fieldsets/InternationalOrderFields.php:80
+#: src/Traits/SettingsFields.php:191
 msgid "Passport organization"
 msgstr ""
 
-#: src/Fieldsets/InternationalOrderFields.php:46
-#: src/Traits/SettingsFields.php:182
+#: src/Fieldsets/InternationalOrderFields.php:74
+#: src/Traits/SettingsFields.php:186
 msgid "Passport date of issue"
 msgstr ""
 
-#: src/Fieldsets/InternationalOrderFields.php:36
-#: src/Traits/SettingsFields.php:175
+#: src/Fieldsets/InternationalOrderFields.php:64
+#: src/Traits/SettingsFields.php:179
 msgid "Passport number"
 msgstr ""
 
-#: src/Fieldsets/InternationalOrderFields.php:27
-#: src/Traits/SettingsFields.php:171
+#: src/Fieldsets/InternationalOrderFields.php:55
+#: src/Traits/SettingsFields.php:175
 msgid "Passport Series"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:168
+#: src/Traits/SettingsFields.php:172
 msgid "Shipping company address for international orders"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:165
+#: src/Traits/SettingsFields.php:169
 msgid "Shipper`s address"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:162
+#: src/Traits/SettingsFields.php:166
 msgid "Shipper`s company name for international orders"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:159
+#: src/Traits/SettingsFields.php:163
 msgid "Shipper"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:153
+#: src/Traits/SettingsFields.php:157
 msgid "Address of the actual seller. Used when printing invoices to display the address of the present seller of the product or trade name. For international orders"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:150
+#: src/Traits/SettingsFields.php:154
 msgid "True seller address"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:143
+#: src/Traits/SettingsFields.php:147
 msgid "When the international orders mode is enabled, additional fields will appear on the checkout page: passport series, passport number, date of issue, department, TIN, date of birth."
 msgstr ""
 
-#: src/Traits/SettingsFields.php:140
+#: src/Traits/SettingsFields.php:144
 msgid "Enable international order mode"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:136
+#: src/Traits/SettingsFields.php:140
 msgid "International orders"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:128
+#: src/Traits/SettingsFields.php:132
 msgid "Company email address"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:119
+#: src/Traits/SettingsFields.php:123
 msgid "Must be transmitted in international format: country code (for Russia +7) and the number itself (10 or more digits)"
 msgstr ""
 
-#: src/Fieldsets/GeneralOrderFields.php:43 src/Traits/SettingsFields.php:116
+#: src/Fieldsets/GeneralOrderFields.php:43 src/Traits/SettingsFields.php:120
 msgid "Phone"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:102
+#: src/Traits/SettingsFields.php:106
 msgid "Company name"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:97
+#: src/Traits/SettingsFields.php:101
 msgid "Client"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:88
+#: src/Traits/SettingsFields.php:92
 msgid "Yandex API access key. The generation process is described on <a>the page</a>"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:79
+#: src/Traits/SettingsFields.php:83
 msgid "Yandex map key"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:71
+#: src/Traits/SettingsFields.php:75
 msgid "The secret key"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:64
+#: src/Traits/SettingsFields.php:68
 msgid "Identifier"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:61
+#: src/Traits/SettingsFields.php:65
 msgid "When enabled, the test API is used"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:57
+#: src/Traits/SettingsFields.php:61
 msgid "Test mode"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:52
+#: src/Traits/SettingsFields.php:56
 msgid "Authorization"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:29 src/Traits/SettingsFields.php:419
+#: src/Traits/SettingsFields.php:30 src/Traits/SettingsFields.php:460
 msgid "Rules for displaying the delivery amount"
 msgstr ""
 
-#: src/Traits/SettingsFields.php:25
+#: src/Traits/SettingsFields.php:26
 msgid "Use delivery amount display rules for a zone"
 msgstr ""
 
-#: src/ShippingMethod.php:79 src/ShippingMethod.php:93
+#: src/ShippingMethod.php:85 src/ShippingMethod.php:99
 msgid "CDEK Shipping"
 msgstr ""
 
-#: src/ShippingMethod.php:80
+#: src/ShippingMethod.php:86
 msgid "Official Shipping Method for Cdek"
 msgstr ""
 
@@ -954,50 +1009,50 @@ msgstr ""
 msgid "The selected CDEK tariff is not available with the specified parameters. Available tariffs with codes: %s"
 msgstr ""
 
-#: src/Actions/GenerateWaybillAction.php:92
+#: src/Actions/GenerateWaybillAction.php:91
 msgid ""
 "A request for a waybill was sent, but no response was received.\n"
 "Wait for 1 hour before trying again"
 msgstr ""
 
-#: src/Actions/GenerateWaybillAction.php:83
+#: src/Actions/GenerateWaybillAction.php:82
 msgid ""
 "Failed to create waybill.\n"
 "Try again"
 msgstr ""
 
-#: src/Actions/GenerateWaybillAction.php:40
+#: src/Actions/GenerateWaybillAction.php:39
 msgid ""
 "Failed to create waybill.\n"
 "To solve the problem, try re-creating the order.\n"
 "You may need to cancel existing one (if that button exists)"
 msgstr ""
 
-#: src/Actions/GenerateBarcodeAction.php:125
+#: src/Actions/GenerateBarcodeAction.php:124
 msgid ""
 "A request for a barcode was sent, but no response was received.\n"
 "Wait for 1 hour before trying again"
 msgstr ""
 
-#: src/Actions/GenerateBarcodeAction.php:116
+#: src/Actions/GenerateBarcodeAction.php:115
 msgid ""
 "Failed to create barcode.\n"
 "Try again"
 msgstr ""
 
-#: src/Actions/GenerateWaybillAction.php:61
+#: src/Actions/GenerateWaybillAction.php:60
 msgid ""
 "Failed to create waybill.\n"
 "Try re-creating the order.\n"
 "You may need to cancel existing one (if that button exists)"
 msgstr ""
 
-#: src/Actions/OrderCreateAction.php:327
+#: src/Actions/OrderCreateAction.php:332
 msgid "inventory attached"
 msgstr ""
 
 #. translators: 1: error message
-#: src/Actions/OrderCreateAction.php:116
+#: src/Actions/OrderCreateAction.php:117
 msgid "Cdek shipping error: %1$s"
 msgstr ""
 
