@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cdek\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use Cdek\Actions\CalculateDeliveryAction;
 use Cdek\Config;
 use Cdek\Loader;
 use Cdek\ShippingMethod;
@@ -110,6 +111,12 @@ final class ShippingMethodTest extends TestCase
                 public $title = '';
                 public $instance_form_fields = [];
                 public $instance_settings = [];
+                public $rates = [];
+
+                public function add_rate($args = []): void
+                {
+                    $this->rates[] = $args;
+                }
 
                 public function __construct($instance_id = 0)
                 {
@@ -134,6 +141,16 @@ final class ShippingMethodTest extends TestCase
                     $value = $this->instance_settings[$key] ?? '';
 
                     return ($value === '' && !is_null($empty_value)) ? $empty_value : $value;
+                }
+            }
+
+            class WC_Cache_Helper
+            {
+                public static string $version = '1000000000';
+
+                public static function get_transient_version($group, $refresh = false): string
+                {
+                    return $group === 'shipping' ? self::$version : '';
                 }
             }
             PHP);
@@ -359,5 +376,72 @@ final class ShippingMethodTest extends TestCase
             'empty'       => [''],
             'null'        => [null],
         ];
+    }
+
+    /**
+     * @param array<int, int> $costs цены, которые вернут последовательные расчёты
+     */
+    private function stubCalculation(array $costs, ?callable $duringCalculation = null): void
+    {
+        $stored  = [];
+        $session = Mockery::mock();
+        $session->shouldReceive('get')->andReturnUsing(static function (string $key) use (&$stored) {
+            return $stored[$key] ?? null;
+        });
+        $session->shouldReceive('set')->andReturnUsing(static function (string $key, $value) use (&$stored): void {
+            $stored[$key] = $value;
+        });
+
+        $wc          = Mockery::mock();
+        $wc->session = $session;
+        Functions\when('WC')->justReturn($wc);
+        Functions\when('wp_json_encode')->alias('json_encode');
+
+        Mockery::mock('alias:' . CalculateDeliveryAction::class)
+            ->shouldReceive('new')
+            ->andReturn(static function () use (&$costs, $duringCalculation): array {
+                if ($duringCalculation !== null) {
+                    $duringCalculation();
+                }
+
+                return [['cost' => array_shift($costs)]];
+            });
+    }
+
+    private function calculatedCost(): int
+    {
+        $method = $this->method([], 5);
+        $method->calculate_shipping(['destination' => ['city' => 'Москва'], 'contents_cost' => 100]);
+
+        return $method->rates[0]['cost'];
+    }
+
+    public function testCalculateShippingReusesCachedRatesWhileShippingVersionIsUnchanged(): void
+    {
+        $this->stubCalculation([457, 400]);
+
+        self::assertSame(457, $this->calculatedCost());
+        self::assertSame(457, $this->calculatedCost());
+    }
+
+    public function testCalculateShippingIgnoresCachedRatesAfterSettingsAreSaved(): void
+    {
+        $this->stubCalculation([457, 400]);
+
+        self::assertSame(457, $this->calculatedCost());
+
+        \WC_Cache_Helper::$version = '1000000001';
+
+        self::assertSame(400, $this->calculatedCost());
+    }
+
+    public function testRatesCalculatedWhileSettingsWereBeingSavedAreNotReused(): void
+    {
+        $this->stubCalculation([457, 400], static function (): void {
+            \WC_Cache_Helper::$version = '1000000001';
+        });
+
+        self::assertSame(457, $this->calculatedCost());
+        self::assertSame(400, $this->calculatedCost());
     }
 }
