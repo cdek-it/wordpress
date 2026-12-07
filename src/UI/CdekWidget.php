@@ -21,7 +21,13 @@ namespace Cdek\UI {
 
         public static function registerScripts(): void
         {
-            wp_register_script('cdek-widget', Loader::getPluginUrl('build/cdek-widget.umd.js'));
+            wp_register_script(
+                'cdek-widget',
+                Loader::getPluginUrl('build/cdek-widget.umd.js'),
+                [],
+                Loader::getPluginVersion(),
+                true,
+            );
 
             $shipping = ShippingMethod::factory();
 

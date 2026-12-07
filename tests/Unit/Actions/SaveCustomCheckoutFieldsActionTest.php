@@ -33,6 +33,7 @@ final class SaveCustomCheckoutFieldsActionTest extends TestCase
         // По умолчанию - тождественная функция, чтобы в тестах, которые не проверяют
         // именно санитайзинг, можно было сравнивать с исходным "сырым" значением.
         Functions\when('sanitize_text_field')->returnArg();
+        Functions\when('wp_unslash')->alias('stripslashes');
     }
 
     protected function tearDown(): void
@@ -114,6 +115,18 @@ final class SaveCustomCheckoutFieldsActionTest extends TestCase
 
         $order = $this->mockOrder();
         $order->shouldReceive('update_meta_data')->once()->with('_tin', 'sanitized:raw-tin-value');
+
+        (new SaveCustomCheckoutFieldsAction())($order, []);
+
+        self::assertTrue(true);
+    }
+
+    public function testInvokeUnslashesPostValueBeforeSanitizing(): void
+    {
+        $_POST['passport_organization'] = 'ООО \\"Ромашка\\" O\\\'Neil';
+
+        $order = $this->mockOrder();
+        $order->shouldReceive('update_meta_data')->once()->with('_passport_organization', 'ООО "Ромашка" O\'Neil');
 
         (new SaveCustomCheckoutFieldsAction())($order, []);
 

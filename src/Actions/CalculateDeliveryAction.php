@@ -189,7 +189,7 @@ namespace Cdek\Actions {
                         if ($rule['type'] === 'fixed') {
                             $tariff['cost'] = max(
                                 function_exists('wcml_get_woocommerce_currency_option') ?
-                                    apply_filters('wcml_raw_price_amount', $rule['value'], 'RUB') : $rule['value'],
+                                    apply_filters('wcml_raw_price_amount', $rule['value'], 'RUB') : $rule['value'], // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
                                 0,
                             );
 
@@ -231,8 +231,9 @@ namespace Cdek\Actions {
                         }
                     }
 
-                    if (function_exists('wcml_get_woocommerce_currency_option')) {
-                        $cost /= apply_filters('wcml_raw_price_amount', $cost, 'RUB') / $cost;
+                    // Нулевую/отрицательную стоимость не конвертируем
+                    if ($cost > 0 && function_exists('wcml_get_woocommerce_currency_option')) {
+                        $cost /=apply_filters('wcml_raw_price_amount', $cost, 'RUB') / $cost; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter.
                     }
 
                     $tariff['cost'] = max(

@@ -1,9 +1,9 @@
 === CDEKDelivery ===
 Contributors: cdekit, au777
 Tags: ecommerce, shipping, delivery, woocommerce
-Requires at least: 6.0
+Requires at least: 6.6
 Requires PHP: 7.4
-Tested up to: 7.0
+Tested up to: 7.2
 Stable tag: 4.2.0
 License: GPLv3
 

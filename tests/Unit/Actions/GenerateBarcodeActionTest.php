@@ -23,7 +23,8 @@ final class GenerateBarcodeActionTest extends TestCase
     private const CREATE_FAILED_MESSAGE
         = "Failed to create barcode.\nTry re-creating the order.\nYou may need to cancel existing one (if that button exists)";
 
-    private string $originalMaxExecutionTime;
+    /** @var int[] */
+    private array $timeLimits = [];
 
     /** @var int[] */
     private array $sleeps = [];
@@ -32,11 +33,14 @@ final class GenerateBarcodeActionTest extends TestCase
     {
         parent::setUp();
 
-        $this->originalMaxExecutionTime = (string)ini_get('max_execution_time');
+        $this->timeLimits = [];
         $this->sleeps                   = [];
 
         Functions\when('esc_html__')->returnArg();
         Functions\when('esc_html')->returnArg();
+        Functions\when('wc_set_time_limit')->alias(function (int $limit): void {
+            $this->timeLimits[] = $limit;
+        });
         Functions\when('sleep')->alias(function (int $seconds): int {
             $this->sleeps[] = $seconds;
 
@@ -50,13 +54,6 @@ final class GenerateBarcodeActionTest extends TestCase
         if (!$property->isInitialized(null)) {
             $property->setValue(null, 'CDEK');
         }
-    }
-
-    protected function tearDown(): void
-    {
-        ini_set('max_execution_time', $this->originalMaxExecutionTime);
-
-        parent::tearDown();
     }
 
     private function mockApi(): MockInterface
@@ -99,8 +96,8 @@ final class GenerateBarcodeActionTest extends TestCase
         (new GenerateBarcodeAction())(self::NUMBER);
 
         self::assertSame(
-            (string)(30 + Config::GRAPHICS_FIRST_SLEEP + Config::GRAPHICS_TIMEOUT_SEC * Config::MAX_REQUEST_RETRIES_FOR_GRAPHICS),
-            (string)ini_get('max_execution_time'),
+            [30 + Config::GRAPHICS_FIRST_SLEEP + Config::GRAPHICS_TIMEOUT_SEC * Config::MAX_REQUEST_RETRIES_FOR_GRAPHICS],
+            $this->timeLimits,
         );
     }
 

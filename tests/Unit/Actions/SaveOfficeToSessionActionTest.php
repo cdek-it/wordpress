@@ -19,6 +19,12 @@ final class SaveOfficeToSessionActionTest extends TestCase
         parent::tearDown();
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Functions\when('wp_unslash')->alias('stripslashes');
+    }
+
     private function mockSession(?MockInterface $session): void
     {
         $wc          = Mockery::mock();
@@ -48,6 +54,23 @@ final class SaveOfficeToSessionActionTest extends TestCase
 
         Functions\expect('wp_send_json_success')->once();
         Functions\expect('wp_send_json_error')->never();
+
+        (new SaveOfficeToSessionAction())();
+
+        $this->addToAssertionCount(1);
+    }
+
+    public function testUnslashesOfficeCodeBeforeSanitizing(): void
+    {
+        $_POST['code'] = 'MSK\\\'123';
+
+        Functions\expect('sanitize_text_field')->once()->with('MSK\'123')->andReturnFirstArg();
+
+        $session = Mockery::mock();
+        $session->shouldReceive('set')->once()->with('official_cdek_office_code', 'MSK\'123');
+        $this->mockSession($session);
+
+        Functions\when('wp_send_json_success')->justReturn();
 
         (new SaveOfficeToSessionAction())();
 

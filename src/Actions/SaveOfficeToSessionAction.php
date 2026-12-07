@@ -23,7 +23,7 @@ namespace Cdek\Actions {
                 return;
             }
 
-            $officeCode = sanitize_text_field($_POST['code']);
+            $officeCode = sanitize_text_field(wp_unslash($_POST['code']));
 
             try {
                 $session = WC()->session;

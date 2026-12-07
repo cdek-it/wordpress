@@ -22,12 +22,24 @@ module.exports = {
         ...defaultConfig.plugins.filter((plugin) => plugin.constructor.name !==
           'DependencyExtractionWebpackPlugin'),
         new WooCommerceDependencyExtractionWebpackPlugin({
-            requestToExternal: r => (r === '@cdek-it/widget')
-              ? 'CDEKWidget'
-              : undefined,
-            requestToHandle: r => (r === '@cdek-it/widget')
-              ? 'cdek-widget'
-              : undefined,
+            requestToExternal: r => {
+                if (r === '@cdek-it/widget') {
+                    return 'CDEKWidget';
+                }
+                if (r === 'react/jsx-runtime' || r === 'react/jsx-dev-runtime') {
+                    return 'ReactJSXRuntime';
+                }
+                return undefined;
+            },
+            requestToHandle: r => {
+                if (r === '@cdek-it/widget') {
+                    return 'cdek-widget';
+                }
+                if (r === 'react/jsx-runtime' || r === 'react/jsx-dev-runtime') {
+                    return 'react-jsx-runtime';
+                }
+                return undefined;
+            },
         }),
         new CopyPlugin({
             patterns: [
