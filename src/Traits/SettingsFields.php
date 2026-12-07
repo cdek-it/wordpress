@@ -11,6 +11,7 @@ namespace Cdek\Traits {
 
     use Cdek\Config;
     use Cdek\Enums\BarcodeFormat;
+    use Cdek\Enums\PriceRounding;
     use Cdek\Loader;
     use Cdek\Model\Tariff;
 
@@ -432,6 +433,28 @@ namespace Cdek\Traits {
                     'type'        => 'checkbox',
                     'desc_tip'    => true,
                     'description' => esc_html__('Calculated based on the amount of goods in the order', 'cdekdelivery'),
+                ],
+                'delivery_price_rounding'            => [
+                    'title'       => esc_html__('Round delivery cost', 'cdekdelivery'),
+                    'type'        => 'select',
+                    'options'     => PriceRounding::getModes(),
+                    'default'     => PriceRounding::DEFAULT_MODE,
+                    'desc_tip'    => true,
+                    'description' => esc_html__(
+                        'Applied to the calculated delivery cost after markups. Free and fixed cost rules are not rounded. The number of decimals shown to the customer depends on the WooCommerce currency settings.',
+                        'cdekdelivery',
+                    ),
+                ],
+                'delivery_price_rounding_step'       => [
+                    'title'       => esc_html__('Rounding step', 'cdekdelivery'),
+                    'type'        => 'select',
+                    'options'     => PriceRounding::getSteps(),
+                    'default'     => PriceRounding::DEFAULT_STEP,
+                    'desc_tip'    => true,
+                    'description' => esc_html__(
+                        'The delivery cost is rounded to a multiple of this value. Ignored when rounding is disabled.',
+                        'cdekdelivery',
+                    ),
                 ],
                 'delivery_price_rules'               => [
                     'title' => esc_html__('Rules for displaying the delivery amount', 'cdekdelivery'),

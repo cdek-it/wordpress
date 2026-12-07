@@ -424,7 +424,9 @@ final class CalculateDeliveryActionTest extends TestCase
         $shippingMethod->city_code                          = '44';
         $shippingMethod->insurance                           = false;
         $shippingMethod->delivery_price_rules                = '';
-        $shippingMethod->tariff_list                          = ['139', '138', '748'];
+        $shippingMethod->delivery_price_rounding             = 'up';
+        $shippingMethod->delivery_price_rounding_step        = '1';
+        $shippingMethod->tariff_list                         = ['139', '138', '748'];
         $shippingMethod->extra_day                            = '0';
         $shippingMethod->tariff_name                          = '';
         $shippingMethod->product_package_default_toggle      = false;
@@ -549,6 +551,48 @@ final class CalculateDeliveryActionTest extends TestCase
         self::assertCount(1, $rates);
     }
 
+    /**
+     * @dataProvider missingDeliverySumProvider
+     */
+    public function testInvokeSkipsTariffWithoutDeliverySum(array $override): void
+    {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list = ['139', '138'];
+
+        $broken = array_merge($this->tariffCode(139), $override);
+        if ($override === []) {
+            unset($broken['delivery_sum']);
+        }
+
+        $cdekApi->shouldReceive('calculateList')->andReturn(['tariff_codes' => [$broken, $this->tariffCode(138)]]);
+        $cdekApi->shouldReceive('calculateGet')->andReturn(null);
+
+        $rates = $action($this->basePackage(), $shippingMethod);
+
+        self::assertSame([138], array_keys($rates));
+    }
+
+    public static function missingDeliverySumProvider(): array
+    {
+        return [
+            'key is absent'   => [[]],
+            'value is null'   => [['delivery_sum' => null]],
+            'value is empty'  => [['delivery_sum' => '']],
+        ];
+    }
+
+    public function testInvokeKeepsTariffWithZeroDeliverySum(): void
+    {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list = ['139'];
+
+        $cdekApi->shouldReceive('calculateList')
+            ->andReturn(['tariff_codes' => [$this->tariffCode(139, 1, 1, 0)]]);
+        $cdekApi->shouldReceive('calculateGet')->andReturn(null);
+
+        self::assertArrayHasKey(139, $action($this->basePackage(), $shippingMethod));
+    }
+
     public function testInvokeFiltersOutTariffsNotInMethodTariffList(): void
     {
         [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
@@ -656,6 +700,90 @@ final class CalculateDeliveryActionTest extends TestCase
             ],
             'falls back to tariff list cost when live calculation is unavailable' => [
                 ['type' => 'percentage', 'to' => null, 'value' => 100], null, 300.0,
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider roundingSettingsProvider
+     * @param  float|int  $expectedCost
+     */
+    public function testInvokeAppliesRoundingSettingsToFinalCost(
+        string $mode,
+        string $step,
+        array $rule,
+        ?float $calculateGetResult,
+        float $deliverySum,
+        $expectedCost
+    ): void {
+        [$action, $cdekApi, $shippingMethod] = $this->buildActionWithMocks();
+        $shippingMethod->tariff_list                  = ['139'];
+        $shippingMethod->delivery_price_rounding      = $mode;
+        $shippingMethod->delivery_price_rounding_step = $step;
+        $shippingMethod->delivery_price_rules         = json_encode([
+            'office' => [['type' => 'percentage', 'to' => null, 'value' => 100]],
+            'door'   => [$rule],
+        ]);
+
+        $tariff                 = $this->tariffCode(139);
+        $tariff['delivery_sum'] = $deliverySum;
+
+        $cdekApi->shouldReceive('calculateList')->andReturnUsing(static function (array $param) use ($tariff) {
+            return $param['type'] === Tariff::SHOP_TYPE ? ['tariff_codes' => [$tariff]] : [];
+        });
+        $cdekApi->shouldReceive('calculateGet')->andReturn($calculateGetResult);
+
+        $rates = $action($this->basePackage(), $shippingMethod);
+
+        self::assertSame($expectedCost, $rates[139]['cost']);
+    }
+
+    public static function roundingSettingsProvider(): array
+    {
+        $noMarkup = ['type' => 'percentage', 'to' => null, 'value' => 100];
+
+        return [
+            'none keeps kopecks from live calculation' => [
+                'none', '1', $noMarkup, 1234.56, 300.0, 1234.56,
+            ],
+            'up step 1 (default) rounds kopecks up' => [
+                'up', '1', $noMarkup, 1234.56, 300.0, 1235.0,
+            ],
+            'down step 1 drops kopecks' => [
+                'down', '1', $noMarkup, 1234.56, 300.0, 1234.0,
+            ],
+            'up step 50' => [
+                'up', '50', $noMarkup, 1234.56, 300.0, 1250.0,
+            ],
+            'down step 100' => [
+                'down', '100', $noMarkup, 1234.56, 300.0, 1200.0,
+            ],
+            'rounding is applied after amount markup' => [
+                'up', '10', ['type' => 'amount', 'to' => null, 'value' => 15], 1234.56, 300.0, 1250.0,
+            ],
+            'percentage markup 110% on 700 gives 770, not 771' => [
+                'up', '1', ['type' => 'percentage', 'to' => null, 'value' => 110], 700.0, 300.0, 770.0,
+            ],
+            'down step 100 does not make paid delivery free' => [
+                'down', '100', $noMarkup, 30.0, 300.0, 30.0,
+            ],
+            'down step 100 uses exact 199.998 after 90% markup' => [
+                'down', '100', ['type' => 'percentage', 'to' => null, 'value' => 90], 222.22, 300.0, 100.0,
+            ],
+            'up step 1 uses exact 10.001 after 10% markup' => [
+                'up', '1', ['type' => 'percentage', 'to' => null, 'value' => 10], 100.01, 300.0, 11.0,
+            ],
+            'fallback to tariff list keeps kopecks' => [
+                'none', '1', $noMarkup, null, 456.78, 456.78,
+            ],
+            'fallback to tariff list rounds up by default' => [
+                'up', '1', $noMarkup, null, 456.78, 457.0,
+            ],
+            'free rule is not affected by rounding' => [
+                'up', '100', ['type' => 'free', 'to' => null, 'value' => 0], 1234.56, 300.0, 0,
+            ],
+            'fixed rule is not affected by rounding' => [
+                'up', '100', ['type' => 'fixed', 'to' => null, 'value' => 249.9], 1234.56, 300.0, 249.9,
             ],
         ];
     }

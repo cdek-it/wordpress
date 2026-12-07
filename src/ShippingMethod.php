@@ -17,6 +17,7 @@ namespace Cdek {
     use Cdek\Traits\SettingsFields;
     use Throwable;
     use WC_Admin_Settings;
+    use WC_Cache_Helper;
     use WC_Settings_API;
     use WC_Shipping_Method;
 
@@ -61,6 +62,8 @@ namespace Cdek {
      * @property bool $services_part_deliv
      * @property bool $insurance
      * @property string $delivery_price_rules
+     * @property string $delivery_price_rounding
+     * @property string $delivery_price_rounding_step
      * @property string $percentcod
      * @property string $barcode_format
      */
@@ -278,9 +281,12 @@ namespace Cdek {
         // Всё, что влияет на посчитанную CDEK ставку помимо адреса (вес/габариты позиций,
         // стоимость корзины для INSURANCE и ценовых порогов) - идёт в ключ кэша ставок,
         // иначе в течение TTL смена состава корзины по тому же адресу вернёт чужую цену.
+        // Версия кэша доставки WooCommerce меняется при сохранении настроек: без неё WC после сброса
+        // своего кэша получил бы отсюда ставку по старым настройкам и снова сохранил её в сессии.
         private function buildCartSnapshot(array $package): array
         {
             return [
+                'cache_version' => WC_Cache_Helper::get_transient_version('shipping'),
                 'contents_cost' => $package['contents_cost'] ?? 0,
                 'items'         => array_map(
                     static function (array $item) {
