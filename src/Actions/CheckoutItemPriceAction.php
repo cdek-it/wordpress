@@ -20,12 +20,6 @@ namespace Cdek\Actions {
 
         public function __invoke(WC_Cart $cart): void
         {
-            $rate = CheckoutHelper::getSelectedShippingRate($cart);
-
-            if(is_null($rate)) {
-                return;
-            }
-
             $session = WC()->session;
 
             if (is_null($session)) {
@@ -33,6 +27,12 @@ namespace Cdek\Actions {
             }
 
             if ($session->get('chosen_payment_method') !== 'cod') {
+                return;
+            }
+
+            $rate = CheckoutHelper::getSelectedShippingRate($cart);
+
+            if (is_null($rate)) {
                 return;
             }
 
